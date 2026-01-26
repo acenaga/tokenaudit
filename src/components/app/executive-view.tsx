@@ -35,11 +35,11 @@ export default function ExecutiveView() {
           color="primary"
         />
         <StatCard
-          title="Active Consultants"
-          value="127 / 150"
-          description="2 blocked, 4 in alert"
+          title="Consultant Status"
+          value="144 Normal"
+          description="4 in alert, 2 blocked"
           icon={Users}
-          color="warning"
+          color="primary"
         />
       </div>
 
