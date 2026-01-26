@@ -1,4 +1,4 @@
-import { AlertTriangle, Bell, DollarSign, Users, XCircle } from 'lucide-react';
+import { AlertTriangle, Bell, DollarSign, Users, XCircle, LogIn, LogOut } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatCard } from './stat-card';
 import { CostTrendChart } from './cost-trend-chart';
@@ -24,14 +24,14 @@ export default function ExecutiveView() {
           title="Tokens Input"
           value="1,420 MTok"
           description="of 1,800 MTok (79%)"
-          icon={Users}
+          icon={LogIn}
           color="primary"
         />
         <StatCard
           title="Tokens Output"
           value="178 MTok"
           description="of 225 MTok (79%)"
-          icon={Users}
+          icon={LogOut}
           color="primary"
         />
         <StatCard
