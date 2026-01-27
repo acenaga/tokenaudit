@@ -12,11 +12,14 @@ import { consultantsData, countryData } from '@/lib/data';
 import type { Consultant, ConsultantStatus } from '@/lib/data';
 import { StatusBadge } from './status-badge';
 import { Button } from '../ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Progress } from '@/components/ui/progress';
 
 export default function AdminView() {
   const [selectedCountry, setSelectedCountry] = useState('all');
   const [selectedService, setSelectedService] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState<ConsultantStatus | 'all'>('all');
+  const [detailCountry, setDetailCountry] = useState<string | null>(null);
 
   const filteredConsultants = useMemo(() => consultantsData.filter(c => {
     if (selectedCountry !== 'all' && c.country !== selectedCountry) return false;
@@ -48,9 +51,34 @@ export default function AdminView() {
       .slice(0, 4);
   }, []);
 
+  const serviceConsumptionByCountry = useMemo(() => {
+    if (!detailCountry) return [];
+
+    const countryConsultants = consultantsData.filter(c => c.country === detailCountry);
+    const services: Record<string, { totalPercent: number, count: number, used: number, limit: number }> = {};
+    
+    countryConsultants.forEach(c => {
+      if (!services[c.service]) {
+        services[c.service] = { totalPercent: 0, count: 0, used: 0, limit: 0 };
+      }
+      services[c.service].totalPercent += c.percent;
+      services[c.service].count += 1;
+      services[c.service].used += c.used;
+      services[c.service].limit += c.limit;
+    });
+
+    return Object.entries(services)
+      .map(([name, data]) => ({
+        name,
+        avgPercent: data.count > 0 ? Math.round(data.totalPercent / data.count) : 0,
+        totalUsed: data.used,
+        totalLimit: data.limit,
+        consultantCount: data.count
+      }))
+      .sort((a, b) => b.avgPercent - a.avgPercent);
+  }, [detailCountry]);
+
   const statusCounts = useMemo(() => {
-    // The summary cards show the totals for all 150 consultants.
-    // The table below shows a sample of the full data for demonstration.
     return { normal: 144, warning: 4, blocked: 2 };
   }, []);
 
@@ -93,13 +121,17 @@ export default function AdminView() {
         </Card>
         <Card>
           <CardHeader><CardTitle className="text-base">Consumption by Country</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-1">
             {countryConsumption.map((country, i) => (
-              <div key={i} className="flex items-center justify-between">
+              <div
+                key={i}
+                className="flex items-center justify-between p-2 -mx-2 rounded-md cursor-pointer hover:bg-muted/50"
+                onClick={() => setDetailCountry(country.name)}
+              >
                 <span className="text-sm text-muted-foreground">{country.name}</span>
                 <div className="flex items-center space-x-2">
                   <div className="w-24 bg-muted rounded-full h-2"><div className="h-2 rounded-full" style={{ width: `${country.value}%`, backgroundColor: country.color }}/></div>
-                  <span className="text-sm font-medium w-8">{country.value}%</span>
+                  <span className="text-sm font-medium w-8 text-right">{country.value}%</span>
                 </div>
               </div>
             ))}
@@ -150,6 +182,34 @@ export default function AdminView() {
           </TableBody>
         </Table>
       </Card>
+
+      <Dialog open={!!detailCountry} onOpenChange={(open) => !open && setDetailCountry(null)}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Consumption in {detailCountry}</DialogTitle>
+            <DialogDescription>
+              Consumption breakdown by service for consultants in {detailCountry}.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-4 space-y-4">
+            {serviceConsumptionByCountry.length > 0 ? serviceConsumptionByCountry.map((service) => (
+              <div key={service.name}>
+                  <div className="flex justify-between items-center mb-1">
+                      <span className="text-sm font-medium text-foreground">{service.name}</span>
+                      <span className="text-xs text-muted-foreground">{service.consultantCount} consultant{service.consultantCount > 1 ? 's' : ''}</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                      <Progress value={service.avgPercent} className="h-2" />
+                      <span className="text-sm font-medium w-12 text-right">{service.avgPercent}%</span>
+                  </div>
+                   <div className="text-xs text-muted-foreground mt-1 text-right">
+                      {(service.totalUsed / 1000).toFixed(0)}K / {(service.totalLimit / 1000).toFixed(0)}K tokens
+                  </div>
+              </div>
+            )) : <p className="text-sm text-muted-foreground text-center py-4">No consultant data available for this country.</p>}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
