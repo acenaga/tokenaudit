@@ -86,7 +86,7 @@ export default function AdminView() {
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard title="Total Consultants" value="150" description="active this month" icon={Users} color="primary" />
-        <StatCard title="Average Consumption" value="78%" description="of used quota" icon={Zap} color="primary" />
+        <StatCard title="Average Consumption" value="78%" description="of assigned quota" icon={Zap} color="primary" />
         <StatCard title="In Alert Zone" value="4" description="exceeded 80%" icon={AlertTriangle} color="warning" />
         <StatCard title="Blocked" value="2" description="pending requests: 2" icon={XCircle} color="danger" />
       </div>
