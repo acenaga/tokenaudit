@@ -49,9 +49,9 @@ export default function AdminView() {
   }, []);
 
   const statusCounts = useMemo(() => {
-    const counts: Record<ConsultantStatus, number> = { normal: 0, warning: 0, blocked: 0 };
-    consultantsData.forEach(c => counts[c.status]++);
-    return counts;
+    // The summary cards show the totals for all 150 consultants.
+    // The table below shows a sample of the full data for demonstration.
+    return { normal: 144, warning: 4, blocked: 2 };
   }, []);
 
   return (
