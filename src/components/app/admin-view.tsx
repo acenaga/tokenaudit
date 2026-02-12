@@ -11,7 +11,7 @@ import { ConsultantProgress } from './consultant-progress';
 import { consultantsData, countryData } from '@/lib/data';
 import type { Consultant, ConsultantStatus } from '@/lib/data';
 import { StatusBadge } from './status-badge';
-import { Button } from '../ui/button';
+import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Progress } from '@/components/ui/progress';
 
