@@ -143,7 +143,7 @@ export default function AdminView() {
         <CardContent className="p-4 flex flex-wrap items-center gap-4">
           <FilterSelect label="Country" value={selectedCountry} onValueChange={setSelectedCountry} items={[...new Set(consultantsData.map(c => c.country))]} />
           <FilterSelect label="Service" value={selectedService} onValueChange={setSelectedService} items={[...new Set(consultantsData.map(c => c.service))]} />
-          <FilterSelect label="Status" value={selectedStatus} onValueChange={(v) => setSelectedStatus(v as ConsultantStatus)} items={['normal', 'warning', 'blocked']} itemLabels={{normal: 'Normal', warning: 'In Alert', blocked: 'Blocked'}} />
+          <FilterSelect label="Status" value={selectedStatus} onValueChange={(v) => setSelectedStatus(v as ConsultantStatus | 'all')} items={['normal', 'warning', 'blocked']} itemLabels={{normal: 'Normal', warning: 'In Alert', blocked: 'Blocked'}} />
         </CardContent>
       </Card>
 
@@ -230,3 +230,5 @@ const FilterSelect = ({ label, value, onValueChange, items, itemLabels }: { labe
     </Select>
   </div>
 );
+
+    
